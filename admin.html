@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#001a3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Quote Admin">
+<link rel="icon" href="data:,">
+<title>Hyundai Quote Admin</title>
+<style>
+  :root{
+    --bg:#000d21;
+    --bg2:#001a3a;
+    --panel:rgba(10,38,78,.72);
+    --panel2:rgba(6,26,56,.9);
+    --line:rgba(0,170,210,.28);
+    --line-soft:rgba(120,180,230,.16);
+    --text:#eef6ff;
+    --muted:#9db8d6;
+    --faint:#6f8fb5;
+    --cyan:#00aad2;
+    --cyan2:#38d6f5;
+    --green:#22c55e;
+    --red:#ff6b7a;
+    --amber:#fbbf24;
+    --radius:16px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(900px 480px at 85% -10%, rgba(0,170,210,.22), transparent 60%),
+      radial-gradient(700px 420px at -10% 30%, rgba(0,80,180,.20), transparent 60%),
+      linear-gradient(160deg,var(--bg2) 0%,var(--bg) 55%,#000814 100%);
+    background-attachment:fixed;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input{font:inherit}
+  button{cursor:pointer}
+  button:disabled{opacity:.55;cursor:wait}
+  :focus-visible{outline:2px solid var(--cyan2);outline-offset:2px}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+    padding:6px 2px 18px;
+  }
+  .badge{
+    width:48px;height:48px;flex:0 0 auto;border-radius:14px;
+    display:grid;place-items:center;
+    background:linear-gradient(145deg,#003a7d,#001a3a);
+    border:1px solid var(--line);
+    box-shadow:0 0 0 1px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(140,220,255,.35);
+    font-weight:800;font-style:italic;font-size:26px;color:#cfeeff;
+    letter-spacing:-1px;
+  }
+  .titles{flex:1 1 200px;min-width:0}
+  .titles h1{margin:0;font-size:22px;line-height:1.15;letter-spacing:.2px}
+  .titles h1 .accent{color:var(--cyan2)}
+  .titles p{margin:3px 0 0;color:var(--muted);font-size:13.5px}
+  .live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 8px var(--green);vertical-align:1px}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    min-height:44px;padding:10px 18px;border-radius:12px;border:1px solid var(--line);
+    background:rgba(0,60,120,.45);color:var(--text);font-weight:600;font-size:15px;
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    transition:background .15s,border-color .15s,transform .05s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn:hover{border-color:var(--cyan);background:rgba(0,90,160,.5)}
+  .btn-primary{
+    background:linear-gradient(135deg,#0077b6,#00aad2);
+    border-color:rgba(56,214,245,.6);color:#fff;
+    box-shadow:0 6px 20px rgba(0,170,210,.35);
+  }
+  .btn-primary:hover{background:linear-gradient(135deg,#0088cc,#12bce6)}
+  .btn-danger{background:rgba(120,20,35,.35);border-color:rgba(255,107,122,.4)}
+  .btn-danger:hover{background:rgba(150,25,45,.45);border-color:var(--red)}
+  .btn-small{min-height:40px;padding:8px 14px;font-size:14px;border-radius:10px}
+  .btn-block{width:100%}
+
+  /* ---------- login ---------- */
+  .login-shell{display:grid;place-items:center;padding:26px 0 10px}
+  .login-card{
+    width:100%;max-width:420px;
+    background:var(--panel);border:1px solid var(--line);border-radius:20px;
+    padding:28px 24px 24px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(140,220,255,.18);
+    backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  }
+  .login-card h2{margin:0 0 6px;font-size:20px}
+  .login-card .sub{margin:0 0 20px;color:var(--muted);font-size:14px;line-height:1.5}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;color:var(--muted);margin-bottom:6px;letter-spacing:.3px}
+  .field input{
+    width:100%;min-height:48px;padding:12px 14px;border-radius:12px;
+    border:1px solid var(--line-soft);background:rgba(0,10,28,.65);color:var(--text);
+    font-size:16px; /* 16px stops iPhone auto-zoom */
+  }
+  .field input::placeholder{color:var(--faint)}
+  .field input:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(0,170,210,.22)}
+  .pw-row{position:relative}
+  .pw-row input{padding-right:76px}
+  .pw-toggle{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    min-height:36px;padding:6px 12px;border-radius:9px;border:none;
+    background:rgba(0,90,160,.4);color:var(--cyan2);font-size:13px;font-weight:600;
+  }
+  .login-note{margin:16px 0 0;font-size:12.5px;color:var(--faint);line-height:1.55;text-align:center}
+
+  /* ---------- messages ---------- */
+  .msg{
+    display:none;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5;
+    margin-bottom:16px;border:1px solid;
+  }
+  .msg.show{display:block}
+  .msg-error{background:rgba(140,20,40,.28);border-color:rgba(255,107,122,.5);color:#ffd7dc}
+  .msg-info{background:rgba(0,90,160,.28);border-color:var(--line);color:#d6f2ff}
+
+  /* ---------- dashboard ---------- */
+  .hidden{display:none !important}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+  .stat{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:14px 16px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .stat .num{font-size:26px;font-weight:800;line-height:1.1;color:#fff}
+  .stat .num .accent{color:var(--cyan2)}
+  .stat .lbl{margin-top:3px;font-size:12px;color:var(--muted);letter-spacing:.4px;text-transform:uppercase}
+
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+  .search-box{position:relative;flex:1 1 240px}
+  .search-box svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.65;pointer-events:none}
+  .search-box input{
+    width:100%;min-height:48px;padding:12px 40px 12px 42px;border-radius:12px;
+    border:1px solid var(--line-soft);background:rgba(0,10,28,.65);color:var(--text);font-size:16px;
+  }
+  .search-box input::placeholder{color:var(--faint)}
+  .search-box input:focus{border-color:var(--cyan);outline:none;box-shadow:0 0 0 3px rgba(0,170,210,.22)}
+  .search-clear{
+    position:absolute;right:6px;top:50%;transform:translateY(-50%);
+    width:36px;height:36px;border-radius:9px;border:none;background:transparent;
+    color:var(--muted);font-size:18px;line-height:1;display:none;
+  }
+  .search-clear.show{display:block}
+  .toolbar .btn{flex:0 0 auto}
+
+  .result-line{color:var(--muted);font-size:13.5px;margin:0 2px 12px;min-height:18px}
+
+  .grid{display:grid;grid-template-columns:1fr;gap:14px}
+  @media (min-width:720px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (min-width:1080px){ .grid{grid-template-columns:repeat(3,1fr)} }
+
+  .card{
+    background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);
+    padding:16px 16px 14px;display:flex;flex-direction:column;
+    box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 1px 0 rgba(140,220,255,.12);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+  .car-name{font-size:17px;font-weight:800;line-height:1.3}
+  .car-variant{color:var(--cyan2);font-weight:700}
+  .when{flex:0 0 auto;text-align:right;color:var(--muted);font-size:12px;line-height:1.45}
+  .when .d{color:var(--text);font-weight:600;font-size:12.5px}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+  .chip{
+    font-size:12px;font-weight:600;color:#cfeeff;
+    background:rgba(0,90,160,.35);border:1px solid var(--line-soft);
+    padding:4px 10px;border-radius:999px;
+  }
+  .chip.reg{color:var(--amber);border-color:rgba(251,191,36,.35);background:rgba(120,85,0,.25)}
+
+  .prices{border-top:1px dashed var(--line-soft);padding-top:10px;margin-top:auto}
+  .prow{display:flex;justify-content:space-between;gap:12px;font-size:13.5px;padding:3px 0;color:var(--muted)}
+  .prow .v{color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+  .prow.minus .v{color:var(--green)}
+  .prow.final{
+    margin-top:8px;padding:10px 12px;border-radius:11px;
+    background:linear-gradient(135deg,rgba(0,119,182,.4),rgba(0,170,210,.22));
+    border:1px solid var(--line);color:#dff4ff;font-size:14px;font-weight:700;
+  }
+  .prow.final .v{color:#fff;font-size:17px;font-weight:800}
+
+  .card-actions{display:flex;gap:8px;margin-top:12px}
+  .card-actions .btn{flex:1}
+  .quote-full{
+    display:none;margin-top:12px;
+    background:rgba(0,8,24,.75);border:1px solid var(--line-soft);border-radius:12px;
+    padding:14px;font-size:13.5px;line-height:1.65;white-space:pre-wrap;word-break:break-word;
+    max-height:340px;overflow:auto;color:#dbeafe;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  .quote-full.open{display:block}
+
+  .empty,.loading{
+    text-align:center;padding:52px 22px;border:1px dashed var(--line);
+    border-radius:20px;background:rgba(6,26,56,.55);color:var(--muted);
+  }
+  .empty .big{font-size:19px;font-weight:800;color:var(--text);margin-bottom:8px}
+  .empty p{margin:0 auto;max-width:440px;line-height:1.65;font-size:14.5px}
+  .spinner{
+    width:38px;height:38px;margin:0 auto 16px;border-radius:50%;
+    border:3px solid rgba(0,170,210,.25);border-top-color:var(--cyan2);
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){ .spinner{animation-duration:2.4s} }
+
+  footer{margin-top:30px;text-align:center;color:var(--faint);font-size:12px;line-height:1.6}
+  @media (max-width:480px){
+    .wrap{padding:14px 12px 34px}
+    .titles h1{font-size:19px}
+    .badge{width:42px;height:42px;font-size:22px;border-radius:12px}
+    .stats{gap:8px}
+    .stat{padding:11px 12px}
+    .stat .num{font-size:21px}
+    .stat .lbl{font-size:10.5px}
+    .toolbar .btn{flex:1 1 0}
+    .login-card{padding:24px 18px 20px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="badge" aria-hidden="true">H</div>
+    <div class="titles">
+      <h1>Hyundai Quote <span class="accent">Admin</span></h1>
+      <p><span class="live-dot" aria-hidden="true"></span>Sabki quotations — sirf aapke liye</p>
+    </div>
+  </header>
+
+  <!-- ============ LOGIN ============ -->
+  <section id="loginView" class="login-shell" aria-label="Admin login">
+    <form id="loginForm" class="login-card" autocomplete="on">
+      <h2>Admin Login 🔐</h2>
+      <p class="sub">Apna admin email aur password daalo. Login ke baad sabki banayi hui quotations yahan dikhengi.</p>
+
+      <div id="loginMsg" class="msg msg-error" role="alert"></div>
+
+      <div class="field">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" inputmode="email" autocomplete="username"
+               placeholder="aapka@email.com" required>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="pw-row">
+          <input id="password" name="password" type="password" autocomplete="current-password"
+                 placeholder="Password daalo" required>
+          <button type="button" id="pwToggle" class="pw-toggle" aria-label="Password dikhao">Dikhao</button>
+        </div>
+      </div>
+
+      <button type="submit" id="loginBtn" class="btn btn-primary btn-block">Login karo</button>
+      <p class="login-note">Ye page sirf admin ke liye hai. Naya account yahan nahi banta —<br>admin user Supabase dashboard se banta hai.</p>
+    </form>
+  </section>
+
+  <!-- ============ DASHBOARD ============ -->
+  <main id="dashView" class="hidden" aria-label="Quotations">
+    <div id="dashMsg" class="msg msg-error" role="alert"></div>
+
+    <div class="stats" aria-label="Summary">
+      <div class="stat"><div class="num" id="statTotal">–</div><div class="lbl">Total Quotations</div></div>
+      <div class="stat"><div class="num" id="statToday">–</div><div class="lbl">Aaj Ki</div></div>
+      <div class="stat"><div class="num" id="statModels">–</div><div class="lbl">Alag Models</div></div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9db8d6" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Search: model, variant, fuel, colour…" aria-label="Quotation search karo" autocomplete="off">
+        <button type="button" id="searchClear" class="search-clear" aria-label="Search saaf karo">✕</button>
+      </div>
+      <button type="button" id="refreshBtn" class="btn">↻ Refresh</button>
+      <button type="button" id="logoutBtn" class="btn btn-danger">Logout</button>
+    </div>
+
+    <p class="result-line" id="resultLine" aria-live="polite"></p>
+
+    <div id="loadingBox" class="loading hidden">
+      <div class="spinner" aria-hidden="true"></div>
+      Quotations load ho rahi hain…
+    </div>
+
+    <div id="emptyBox" class="empty hidden">
+      <div class="big">Abhi koi quotation nahi hai</div>
+      <p>Quotation app mein ek quotation banao, phir yahan aakar <strong>Refresh</strong> dabao — woh quotation yahan dikh jayegi.</p>
+    </div>
+
+    <div id="noResultBox" class="empty hidden">
+      <div class="big">Kuch nahi mila</div>
+      <p>Is search se koi quotation nahi mili. Model ya variant ka naam dobara check karke likho, ya search saaf karke saari quotations dekho.</p>
+    </div>
+
+    <div id="grid" class="grid"></div>
+  </main>
+
+  <footer>Hyundai Quick Quote — Admin view<br>Quotation banane wala sirf save kar sakta hai, dekhna sirf admin login se hota hai.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var SUPABASE_URL = "https://rsusurcmbmsoyybswauz.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_j25Orxi9ykki3m3l_cLuyw_486hXTvW";
+  var TOKEN_KEY = "hq_admin_token";
+
+  var loginView   = document.getElementById("loginView");
+  var dashView    = document.getElementById("dashView");
+  var loginForm   = document.getElementById("loginForm");
+  var loginBtn    = document.getElementById("loginBtn");
+  var loginMsg    = document.getElementById("loginMsg");
+  var dashMsg     = document.getElementById("dashMsg");
+  var emailInput  = document.getElementById("email");
+  var pwInput     = document.getElementById("password");
+  var pwToggle    = document.getElementById("pwToggle");
+  var searchInput = document.getElementById("search");
+  var searchClear = document.getElementById("searchClear");
+  var refreshBtn  = document.getElementById("refreshBtn");
+  var logoutBtn   = document.getElementById("logoutBtn");
+  var grid        = document.getElementById("grid");
+  var loadingBox  = document.getElementById("loadingBox");
+  var emptyBox    = document.getElementById("emptyBox");
+  var noResultBox = document.getElementById("noResultBox");
+  var resultLine  = document.getElementById("resultLine");
+
+  var allQuotes = [];
+  var loading = false;
+
+  /* ---------- helpers ---------- */
+  function showMsg(el, text, kind){
+    el.textContent = text;
+    el.className = "msg show " + (kind === "info" ? "msg-info" : "msg-error");
+  }
+  function hideMsg(el){ el.className = "msg"; el.textContent = ""; }
+
+  function getToken(){
+    try { return sessionStorage.getItem(TOKEN_KEY) || ""; } catch(e){ return ""; }
+  }
+  function setToken(t){
+    try {
+      if (t) sessionStorage.setItem(TOKEN_KEY, t);
+      else sessionStorage.removeItem(TOKEN_KEY);
+    } catch(e){}
+  }
+
+  var moneyFmt = new Intl.NumberFormat("en-IN", {
+    style: "currency", currency: "INR", maximumFractionDigits: 0
+  });
+  function money(v){
+    if (v === null || v === undefined || v === "") return "—";
+    var n = Number(v);
+    if (!isFinite(n)) return "—";
+    return moneyFmt.format(n);
+  }
+
+  var dateFmt = new Intl.DateTimeFormat("en-IN", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata"
+  });
+  var timeFmt = new Intl.DateTimeFormat("en-IN", {
+    hour: "numeric", minute: "2-digit", hour12: true, timeZone: "Asia/Kolkata"
+  });
+  function fmtDate(iso){
+    var d = new Date(iso);
+    return isNaN(d) ? "—" : dateFmt.format(d);
+  }
+  function fmtTime(iso){
+    var d = new Date(iso);
+    return isNaN(d) ? "" : timeFmt.format(d);
+  }
+  function isToday(iso){
+    var d = new Date(iso);
+    if (isNaN(d)) return false;
+    var opts = { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit", day: "2-digit" };
+    var f = new Intl.DateTimeFormat("en-CA", opts);
+    return f.format(d) === f.format(new Date());
+  }
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = String(text);
+    return n;
+  }
+
+  /* ---------- views ---------- */
+  function showLogin(message){
+    dashView.classList.add("hidden");
+    loginView.classList.remove("hidden");
+    if (message) showMsg(loginMsg, message); else hideMsg(loginMsg);
+  }
+  function showDash(){
+    loginView.classList.add("hidden");
+    dashView.classList.remove("hidden");
+  }
+
+  /* ---------- login ---------- */
+  pwToggle.addEventListener("click", function(){
+    var show = pwInput.type === "password";
+    pwInput.type = show ? "text" : "password";
+    pwToggle.textContent = show ? "Chhupao" : "Dikhao";
+    pwToggle.setAttribute("aria-label", show ? "Password chhupao" : "Password dikhao");
+    pwInput.focus();
+  });
+
+  loginForm.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var email = emailInput.value.trim();
+    var password = pwInput.value;
+    if (!email || !password){
+      showMsg(loginMsg, "Email aur password dono daalo, phir Login dabao.");
+      return;
+    }
+    hideMsg(loginMsg);
+    loginBtn.disabled = true;
+    loginBtn.textContent = "Login ho raha hai…";
+
+    fetch(SUPABASE_URL + "/auth/v1/token?grant_type=password", {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email: email, password: password })
+    }).then(function(res){
+      return res.json().catch(function(){ return {}; }).then(function(data){
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).then(function(r){
+      if (r.ok && r.data && r.data.access_token){
+        setToken(r.data.access_token);
+        pwInput.value = "";
+        showDash();
+        loadQuotes();
+      } else {
+        var detail = (r.data && (r.data.error_description || r.data.msg || r.data.message)) || "";
+        if (/invalid login credentials/i.test(detail)){
+          showMsg(loginMsg, "Email ya password galat hai. Dobara check karke try karo.");
+        } else if (/email not confirmed/i.test(detail)){
+          showMsg(loginMsg, "Ye email abhi confirm nahi hua hai. Supabase dashboard mein user ko confirm karo, phir login karo.");
+        } else {
+          showMsg(loginMsg, "Login nahi hua. Email-password check karo aur internet bhi dekh lo, phir dobara try karo." + (detail ? " (" + detail + ")" : ""));
+        }
+      }
+    }).catch(function(){
+      showMsg(loginMsg, "Internet se connect nahi ho paya. Internet check karke dobara try karo.");
+    }).then(function(){
+      loginBtn.disabled = false;
+      loginBtn.textContent = "Login karo";
+    });
+  });
+
+  /* ---------- logout ---------- */
+  logoutBtn.addEventListener("click", function(){
+    setToken("");
+    allQuotes = [];
+    grid.textContent = "";
+    searchInput.value = "";
+    searchClear.classList.remove("show");
+    showLogin("Logout ho gaya. Dobara dekhne ke liye login karo.");
+  });
+
+  /* ---------- load quotations ---------- */
+  refreshBtn.addEventListener("click", function(){ loadQuotes(); });
+
+  function loadQuotes(){
+    if (loading) return;
+    var token = getToken();
+    if (!token){ showLogin("Pehle login karo, phir quotations dikhengi."); return; }
+
+    loading = true;
+    refreshBtn.disabled = true;
+    refreshBtn.textContent = "↻ Load ho raha hai…";
+    hideMsg(dashMsg);
+    loadingBox.classList.remove("hidden");
+    emptyBox.classList.add("hidden");
+    noResultBox.classList.add("hidden");
+
+    fetch(SUPABASE_URL + "/rest/v1/quotations?select=*&order=created_at.desc&limit=500", {
+      method: "GET",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + token
+      }
+    }).then(function(res){
+      return res.json().catch(function(){ return null; }).then(function(data){
+        return { ok: res.ok, status: res.status, data: data };
+      });
+    }).then(function(r){
+      if (r.status === 401 || r.status === 403){
+        setToken("");
+        showLogin("Login ka time khatam ho gaya hai. Dobara login karo.");
+        return;
+      }
+      if (!r.ok || !Array.isArray(r.data)){
+        var detail = (r.data && (r.data.message || r.data.hint)) || "";
+        showMsg(dashMsg, "Quotations load nahi hui. Thodi der baad Refresh dabao." + (detail ? " (" + detail + ")" : ""));
+        render();
+        return;
+      }
+      allQuotes = r.data;
+      render();
+    }).catch(function(){
+      showMsg(dashMsg, "Internet se connect nahi ho paya. Internet check karke Refresh dabao.");
+      render();
+    }).then(function(){
+      loading = false;
+      refreshBtn.disabled = false;
+      refreshBtn.textContent = "↻ Refresh";
+      loadingBox.classList.add("hidden");
+    });
+  }
+
+  /* ---------- search ---------- */
+  searchInput.addEventListener("input", function(){
+    searchClear.classList.toggle("show", searchInput.value.length > 0);
+    render();
+  });
+  searchClear.addEventListener("click", function(){
+    searchInput.value = "";
+    searchClear.classList.remove("show");
+    render();
+    searchInput.focus();
+  });
+
+  function matches(q, term){
+    if (!term) return true;
+    var hay = [q.model, q.variant, q.fuel, q.colour]
+      .map(function(v){ return (v || "").toString().toLowerCase(); })
+      .join(" ");
+    return term.split(/\s+/).every(function(word){
+      return hay.indexOf(word) !== -1;
+    });
+  }
+
+  /* ---------- render ---------- */
+  function render(){
+    var term = searchInput.value.trim().toLowerCase();
+    var shown = allQuotes.filter(function(q){ return matches(q, term); });
+
+    /* stats */
+    var todayCount = 0, models = {};
+    allQuotes.forEach(function(q){
+      if (isToday(q.created_at)) todayCount++;
+      if (q.model) models[String(q.model).toLowerCase()] = true;
+    });
+    document.getElementById("statTotal").textContent = allQuotes.length;
+    document.getElementById("statToday").textContent = todayCount;
+    document.getElementById("statModels").textContent = Object.keys(models).length;
+
+    if (allQuotes.length === 0){
+      resultLine.textContent = "";
+      emptyBox.classList.remove("hidden");
+      noResultBox.classList.add("hidden");
+    } else if (shown.length === 0){
+      resultLine.textContent = "";
+      emptyBox.classList.add("hidden");
+      noResultBox.classList.remove("hidden");
+    } else {
+      emptyBox.classList.add("hidden");
+      noResultBox.classList.add("hidden");
+      resultLine.textContent = term
+        ? shown.length + " quotation mili (total " + allQuotes.length + " mein se) — nayi wali sabse upar"
+        : allQuotes.length + " quotation" + (allQuotes.length === 1 ? "" : "s") + " — nayi wali sabse upar";
+    }
+
+    grid.textContent = "";
+    var frag = document.createDocumentFragment();
+    shown.forEach(function(q){ frag.appendChild(buildCard(q)); });
+    grid.appendChild(frag);
+  }
+
+  function priceRow(label, value, cls){
+    var row = el("div", "prow" + (cls ? " " + cls : ""));
+    row.appendChild(el("span", null, label));
+    row.appendChild(el("span", "v", value));
+    return row;
+  }
+
+  function buildCard(q){
+    var card = el("article", "card");
+
+    /* head: model + variant | date/time */
+    var head = el("div", "card-head");
+    var name = el("div", "car-name");
+    name.appendChild(document.createTextNode((q.model || "Hyundai") + " "));
+    name.appendChild(el("span", "car-variant", q.variant || ""));
+    head.appendChild(name);
+    var when = el("div", "when");
+    when.appendChild(el("div", "d", fmtDate(q.created_at)));
+    when.appendChild(el("div", null, fmtTime(q.created_at)));
+    head.appendChild(when);
+    card.appendChild(head);
+
+    /* chips: fuel / colour / registration */
+    var chips = el("div", "chips");
+    if (q.fuel) chips.appendChild(el("span", "chip", "⛽ " + q.fuel));
+    if (q.colour) chips.appendChild(el("span", "chip", "🎨 " + q.colour));
+    if (q.registration) chips.appendChild(el("span", "chip reg", "📋 " + q.registration));
+    if (chips.childNodes.length) card.appendChild(chips);
+
+    /* prices */
+    var prices = el("div", "prices");
+    prices.appendChild(priceRow("Ex-Showroom", money(q.ex_showroom)));
+    prices.appendChild(priceRow("Total Price", money(q.total_price)));
+    if (Number(q.consumer_offer) > 0)
+      prices.appendChild(priceRow("Consumer Offer", "− " + money(q.consumer_offer), "minus"));
+    if (Number(q.discount) > 0)
+      prices.appendChild(priceRow("Discount", "− " + money(q.discount), "minus"));
+    prices.appendChild(priceRow("Final Price", money(q.final_price), "final"));
+    card.appendChild(prices);
+
+    /* expandable full quote */
+    if (q.quote_text){
+      var actions = el("div", "card-actions");
+      var toggle = el("button", "btn btn-small", "Poori quotation dekho ▾");
+      toggle.type = "button";
+      toggle.setAttribute("aria-expanded", "false");
+      var copyBtn = el("button", "btn btn-small hidden", "Copy karo");
+      copyBtn.type = "button";
+      actions.appendChild(toggle);
+      actions.appendChild(copyBtn);
+      card.appendChild(actions);
+
+      var full = el("pre", "quote-full", q.quote_text);
+      card.appendChild(full);
+
+      toggle.addEventListener("click", function(){
+        var open = full.classList.toggle("open");
+        toggle.textContent = open ? "Quotation band karo ▴" : "Poori quotation dekho ▾";
+        toggle.setAttribute("aria-expanded", open ? "true" : "false");
+        copyBtn.classList.toggle("hidden", !open);
+      });
+
+      copyBtn.addEventListener("click", function(){
+        var text = String(q.quote_text || "");
+        function done(){
+          copyBtn.textContent = "Copy ho gaya ✓";
+          setTimeout(function(){ copyBtn.textContent = "Copy karo"; }, 1800);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(done).catch(function(){ fallbackCopy(text, done); });
+        } else {
+          fallbackCopy(text, done);
+        }
+      });
+    }
+
+    return card;
+  }
+
+  function fallbackCopy(text, done){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  /* ---------- start ---------- */
+  if (getToken()){
+    showDash();
+    loadQuotes();
+  } else {
+    showLogin("");
+  }
+})();
+</script>
+</body>
+</html>
